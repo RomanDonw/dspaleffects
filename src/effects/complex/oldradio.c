@@ -205,7 +205,7 @@ DSPModuleReturnCode dspmodule_process(const DSPLoaderAPI * restrict lapi, DSPMod
             }
             else sqamp = 0;
 
-            noise = noise + noise * sqamp;
+            noise *= 1 + sqamp;
         }
 
         // ===============================
