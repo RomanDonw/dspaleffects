@@ -93,7 +93,7 @@ DSPModuleReturnCode dspmodule_startup(const DSPLoaderAPI * restrict lapi, DSPMod
     { lapi->log(DSPLogLevel_Fatal, "error adding mono-output port"); return DSPModuleReturnCode_Stop; }
     
     // ===============================
-    
+
     alGenBuffers(1, &buffer);
     alGenSources(1, &source);
     alSourcei(source, AL_SOURCE_RELATIVE, AL_TRUE);
@@ -110,7 +110,7 @@ DSPModuleReturnCode dspmodule_startup(const DSPLoaderAPI * restrict lapi, DSPMod
     alDeleteFilters(1, &filter);
 
     // ===============================
-    
+
     ALuint slots[2], effect;
     alGenAuxiliaryEffectSlots(2, slots);
     alGenEffects(1, &effect);
@@ -124,15 +124,15 @@ DSPModuleReturnCode dspmodule_startup(const DSPLoaderAPI * restrict lapi, DSPMod
     alEffecti(effect, AL_EFFECT_TYPE, AL_EFFECT_EQUALIZER);
     alEffectf(effect, AL_EQUALIZER_LOW_CUTOFF, 300);
     alEffectf(effect, AL_EQUALIZER_LOW_GAIN, AL_EQUALIZER_MIN_LOW_GAIN);
-    
+
     alEffectf(effect, AL_EQUALIZER_MID1_CENTER, 1650);
     alEffectf(effect, AL_EQUALIZER_MID1_GAIN, 1);
     alEffectf(effect, AL_EQUALIZER_MID1_WIDTH, 1);
-    
+
     alEffectf(effect, AL_EQUALIZER_MID2_CENTER, 3000);
     alEffectf(effect, AL_EQUALIZER_MID2_GAIN, AL_EQUALIZER_MIN_MID2_GAIN);
     alEffectf(effect, AL_EQUALIZER_MID2_WIDTH, 0.5);
-    
+
     alEffectf(effect, AL_EQUALIZER_HIGH_CUTOFF, 4000);
     alEffectf(effect, AL_EQUALIZER_HIGH_GAIN, AL_EQUALIZER_MIN_HIGH_GAIN);
 
@@ -140,7 +140,7 @@ DSPModuleReturnCode dspmodule_startup(const DSPLoaderAPI * restrict lapi, DSPMod
     alDeleteEffects(1, &effect);
 
     alSource3i(source, AL_AUXILIARY_SEND_FILTER, slots[0], 0, AL_FILTER_NULL);
-    
+
     // ===============================
 
     lapi->log(DSPLogLevel_Info, "inampmod: %f\ninvolmod: %f\noutampmod: %f\noutvolmod: %f\nidle renders: %s\n"
@@ -160,7 +160,7 @@ DSPModuleReturnCode dspmodule_process(const DSPLoaderAPI * restrict lapi, DSPMod
 {
     float *out = lapi->getportbuffer(outport, opts->duration);
     if (!(allowidlerenders || out)) return DSPModuleReturnCode_Continue;
-    
+
     const float *inleft = lapi->getportbuffer(inleftport, opts->duration);
     const float *inright = lapi->getportbuffer(inrightport, opts->duration);
 
@@ -184,7 +184,7 @@ DSPModuleReturnCode dspmodule_process(const DSPLoaderAPI * restrict lapi, DSPMod
             sin(time * 220 * 2 * PI) * RNDF() +
             sin(time * 50 * 2 * PI) * RNDF()
         ) * 0.1;
-        
+
         if (noisesquelch)
         {
             static double sqstarttime = -1;
