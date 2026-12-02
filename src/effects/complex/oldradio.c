@@ -22,7 +22,7 @@
 
 const unsigned short dspmodule_requiredAPIversion = 4;
 
-static float origgain = 1, effectgain = 1, inampmod = 0, involmod = 1, outampmod = 0, outvolmod = 1, noisevolume = 0.1;
+static float origgain = 1, effectgain = 1, inampmod = 0, involmod = 1, outampmod = 0, outvolmod = 1, noisevolume = 0.01;
 static void *inleftport, *inrightport, *outport;
 static ALuint source, buffer;
 static bool allowidlerenders = false, noisesquelch = true;
@@ -116,8 +116,12 @@ DSPModuleReturnCode dspmodule_startup(const DSPLoaderAPI * restrict lapi, DSPMod
     alGenEffects(1, &effect);
 
     alEffecti(effect, AL_EFFECT_TYPE, AL_EFFECT_DISTORTION);
-    alEffectf(effect, AL_DISTORTION_EDGE, 0.3);
-    alEffectf(effect, AL_DISTORTION_GAIN, 0.6);
+    alEffectf(effect, AL_DISTORTION_EDGE, 0.4);
+    alEffectf(effect, AL_DISTORTION_GAIN, 0.25);
+    alEffectf(effect, AL_DISTORTION_EQCENTER, 1650);
+    alEffectf(effect, AL_DISTORTION_EQBANDWIDTH, 1650);
+    alEffectf(effect, AL_DISTORTION_LOWPASS_CUTOFF, 3300);
+
     alAuxiliaryEffectSloti(slots[0], AL_EFFECTSLOT_EFFECT, effect);
     alAuxiliaryEffectSloti(slots[0], AL_EFFECTSLOT_TARGET_SOFT, slots[1]);
 
@@ -165,7 +169,7 @@ DSPModuleReturnCode dspmodule_process(const DSPLoaderAPI * restrict lapi, DSPMod
     const float *inright = lapi->getportbuffer(inrightport, opts->duration);
 
     // ===============================
-    
+
     alSourceRewind(source);
     alSourcei(source, AL_BUFFER, 0);
 
@@ -178,12 +182,7 @@ DSPModuleReturnCode dspmodule_process(const DSPLoaderAPI * restrict lapi, DSPMod
         // ===============================
 
         double time = (opts->position + i) / (double)opts->rate;
-        
-        float noise = (
-            (RNDF() * 2 - 1) * ((RNDF() < 0.01 ? 2 : 0) + 0.15) +
-            sin(time * 220 * 2 * PI) * RNDF() +
-            sin(time * 50 * 2 * PI) * RNDF()
-        ) * 0.1;
+        float noise = RNDF() * 2 - 1;
 
         if (noisesquelch)
         {
