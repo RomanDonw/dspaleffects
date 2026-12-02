@@ -24,7 +24,7 @@ const unsigned short dspmodule_requiredAPIversion = 4;
 
 static float origgain = 1, effectgain = 1, inampmod = 0, involmod = 1, outampmod = 0, outvolmod = 1, noisevolume = 0.01;
 static void *inleftport, *inrightport, *outport;
-static ALuint source, buffer;
+static ALuint sources[2], buffers[2];
 static bool allowidlerenders = false, noisesquelch = true;
 
 DSPModuleReturnCode dspmodule_startup(const DSPLoaderAPI * restrict lapi, DSPModuleStartupFunctionOptions * restrict opts)
@@ -94,10 +94,15 @@ DSPModuleReturnCode dspmodule_startup(const DSPLoaderAPI * restrict lapi, DSPMod
     
     // ===============================
 
-    alGenBuffers(1, &buffer);
-    alGenSources(1, &source);
-    alSourcei(source, AL_SOURCE_RELATIVE, AL_TRUE);
-    alSourcef(source, AL_ROLLOFF_FACTOR, 0);
+    alGenBuffers(2, buffers);
+    alGenSources(2, sources);
+
+    alSourcei(sources[0], AL_SOURCE_RELATIVE, AL_TRUE);
+    alSourcef(sources[0], AL_ROLLOFF_FACTOR, 0);
+    alSourcei(sources[1], AL_SOURCE_RELATIVE, AL_TRUE);
+    alSourcef(sources[1], AL_ROLLOFF_FACTOR, 0);
+
+    // ===============================
 
     ALuint filter;
     alGenFilters(1, &filter);
@@ -106,7 +111,8 @@ DSPModuleReturnCode dspmodule_startup(const DSPLoaderAPI * restrict lapi, DSPMod
     alFilterf(filter, AL_LOWPASS_MAX_GAINHF, 1);
     alFilterf(filter, AL_LOWPASS_GAIN, 0);
 
-    alSourcei(source, AL_DIRECT_FILTER, filter);
+    alSourcei(sources[0], AL_DIRECT_FILTER, filter);
+    alSourcei(sources[1], AL_DIRECT_FILTER, filter);
     alDeleteFilters(1, &filter);
 
     // ===============================
@@ -117,11 +123,7 @@ DSPModuleReturnCode dspmodule_startup(const DSPLoaderAPI * restrict lapi, DSPMod
 
     alEffecti(effect, AL_EFFECT_TYPE, AL_EFFECT_DISTORTION);
     alEffectf(effect, AL_DISTORTION_EDGE, 0.4);
-    alEffectf(effect, AL_DISTORTION_GAIN, 0.25);
-    alEffectf(effect, AL_DISTORTION_EQCENTER, 1650);
-    alEffectf(effect, AL_DISTORTION_EQBANDWIDTH, 1650);
-    alEffectf(effect, AL_DISTORTION_LOWPASS_CUTOFF, 3300);
-
+    alEffectf(effect, AL_DISTORTION_GAIN, 0.2);
     alAuxiliaryEffectSloti(slots[0], AL_EFFECTSLOT_EFFECT, effect);
     alAuxiliaryEffectSloti(slots[0], AL_EFFECTSLOT_TARGET_SOFT, slots[1]);
 
@@ -143,7 +145,8 @@ DSPModuleReturnCode dspmodule_startup(const DSPLoaderAPI * restrict lapi, DSPMod
     alAuxiliaryEffectSloti(slots[1], AL_EFFECTSLOT_EFFECT, effect);
     alDeleteEffects(1, &effect);
 
-    alSource3i(source, AL_AUXILIARY_SEND_FILTER, slots[0], 0, AL_FILTER_NULL);
+    alSource3i(sources[0], AL_AUXILIARY_SEND_FILTER, slots[0], 0, AL_FILTER_NULL);
+    alSource3i(sources[1], AL_AUXILIARY_SEND_FILTER, slots[0], 0, AL_FILTER_NULL);
 
     // ===============================
 
@@ -170,19 +173,32 @@ DSPModuleReturnCode dspmodule_process(const DSPLoaderAPI * restrict lapi, DSPMod
 
     // ===============================
 
-    alSourceRewind(source);
-    alSourcei(source, AL_BUFFER, 0);
+    alSourceRewind(sources[0]);
+    alSourcei(sources[0], AL_BUFFER, 0);
 
     size_t buffsize = (opts->duration + 1) * sizeof(float);
     float buff[buffsize];
     for (unsigned long i = 0; i < opts->duration; i++)
+        buff[i] = adjf(((inleft ? inleft[i] : 0) + (inright ? inright[i] : 0)) * 0.5, inampmod) * involmod;
+    alBufferData(buffers[0], AL_FORMAT_MONO_FLOAT32, buff, buffsize, opts->rate);
+
+    alSourcei(sources[0], AL_BUFFER, buffers[0]);
+    alSourcePlay(sources[0]);
+
+    // ===============================
+
+    alSourceRewind(sources[1]);
+    alSourcei(sources[1], AL_BUFFER, 0);
+
+    for (unsigned long i = 0; i < opts->duration; i++)
     {
-        float sig = adjf(((inleft ? inleft[i] : 0) + (inright ? inright[i] : 0)) * 0.5, inampmod) * involmod;
-
-        // ===============================
-
         double time = (opts->position + i) / (double)opts->rate;
-        float noise = RNDF() * 2 - 1;
+
+        float noise = (
+            (RNDF() * 2 - 1) * ((RNDF() < 0.01 ? 2 : 0) + 0.15) +
+            sin(time * 220 * 2 * PI) * RNDF() +
+            sin(time * 50 * 2 * PI) * RNDF()
+        ) * 0.1;
 
         if (noisesquelch)
         {
@@ -207,14 +223,12 @@ DSPModuleReturnCode dspmodule_process(const DSPLoaderAPI * restrict lapi, DSPMod
             noise *= 1 + sqamp;
         }
 
-        // ===============================
-
-        buff[i] = sig + noise * noisevolume;
+        buff[i] = noise * noisevolume;
     }
-    alBufferData(buffer, AL_FORMAT_MONO_FLOAT32, buff, buffsize, opts->rate);
+    alBufferData(buffers[1], AL_FORMAT_MONO_FLOAT32, buff, buffsize, opts->rate);
 
-    alSourcei(source, AL_BUFFER, buffer);
-    alSourcePlay(source);
+    alSourcei(sources[1], AL_BUFFER, buffers[1]);
+    alSourcePlay(sources[1]);
 
     // ===============================
 
