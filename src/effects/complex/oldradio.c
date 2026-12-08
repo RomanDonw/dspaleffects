@@ -22,7 +22,7 @@
 
 const unsigned short dspmodule_requiredAPIversion = 4;
 
-static float origgain = 1, effectgain = 1, inampmod = 0, involmod = 1, outampmod = 0, outvolmod = 1, noisevolume = 0.07;
+static float origgain = 1, effectgain = 1, inampmod = 0, involmod = 1, outampmod = 0, outvolmod = 1, noisevolume = 0.01;
 static void *inleftport, *inrightport, *outport;
 static ALuint source, buffer;
 static bool allowidlerenders = false, noisesquelch = true;
@@ -117,7 +117,7 @@ DSPModuleReturnCode dspmodule_startup(const DSPLoaderAPI * restrict lapi, DSPMod
 
     alEffecti(effect, AL_EFFECT_TYPE, AL_EFFECT_DISTORTION);
     alEffectf(effect, AL_DISTORTION_EDGE, 0.4);
-    alEffectf(effect, AL_DISTORTION_GAIN, 0.05);
+    alEffectf(effect, AL_DISTORTION_GAIN, 0.15);
     alEffectf(effect, AL_DISTORTION_EQCENTER, 1650);
     alEffectf(effect, AL_DISTORTION_EQBANDWIDTH, 1650);
     alEffectf(effect, AL_DISTORTION_LOWPASS_CUTOFF, 3300);
