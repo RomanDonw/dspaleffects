@@ -40,19 +40,19 @@ char alutil_init(DSPLoaderAPILogFunctionPrototype log, unsigned long initrate, b
     LPALCLOOPBACKOPENDEVICESOFT alcLoopbackOpenDeviceSOFT = alcGetProcAddress(NULL, "alcLoopbackOpenDeviceSOFT");
     if (!alcLoopbackOpenDeviceSOFT) { ERRORLOG("failed loading alcLoopbackOpenDeviceSOFT OpenAL function"); return 1; }
     if (!(aldev = alcLoopbackOpenDeviceSOFT(NULL))) { ERRORLOG("error creating/opening OpenAL loopback device"); return 1; }
-    
+
     // ===============================
 
     if (!alcIsExtensionPresent(aldev, "ALC_SOFT_output_limiter"))
-    { ERRORLOG("required \"ALC_SOFT_output_limiter\" OpenAL extension doesn't supported by loopback device on this platform"); return 1; }
+    { ERRORLOG("required \"ALC_SOFT_output_limiter\" OpenAL extension doesn't supported by loopback device on this platform"); goto errorquit_dev; }
     if (!alcIsExtensionPresent(aldev, "ALC_SOFT_HRTF"))
-    { ERRORLOG("required \"ALC_SOFT_HRTF\" OpenAL extension doesn't supported by loopback device on this platform"); return 1; }
+    { ERRORLOG("required \"ALC_SOFT_HRTF\" OpenAL extension doesn't supported by loopback device on this platform"); goto errorquit_dev; }
 
     if (!(alcRenderSamplesSOFT = alcGetProcAddress(aldev, "alcRenderSamplesSOFT")))
-    { ERRORLOG("failed loading alcRenderSamplesSOFT OpenAL function"); return 1; }
+    { ERRORLOG("failed loading alcRenderSamplesSOFT OpenAL function"); goto errorquit_dev; }
     if (!(alcResetDeviceSOFT = alcGetProcAddress(aldev, "alcResetDeviceSOFT")))
-    { ERRORLOG("failed loading alcResetDeviceSOFT OpenAL function"); return 1; }
-    
+    { ERRORLOG("failed loading alcResetDeviceSOFT OpenAL function"); goto errorquit_dev; }
+
     {
         const ALint attrs[] =
         {
@@ -62,24 +62,32 @@ char alutil_init(DSPLoaderAPILogFunctionPrototype log, unsigned long initrate, b
             ALC_OUTPUT_LIMITER_SOFT, limitoutput ? AL_TRUE : AL_FALSE,
             0
         };
-        if (!(alctx = alcCreateContext(aldev, attrs))) { ERRORLOG("error creating OpenAL context for loopback device"); return 1; }
+        if (!(alctx = alcCreateContext(aldev, attrs))) { ERRORLOG("error creating OpenAL context for loopback device"); goto errorquit_dev; }
         currrate = initrate;
     }
-    if (!alcMakeContextCurrent(alctx)) { ERRORLOG("unable to set new OpenAL context as current"); return 1; }
+    if (!alcMakeContextCurrent(alctx)) { ERRORLOG("unable to set new OpenAL context as current"); goto errorquit_ctx; }
 
     if (!alIsExtensionPresent("AL_EXT_float32"))
-    { ERRORLOG("required \"AL_EXT_float32\" OpenAL extension doesn't supported by loopback device context on this platform"); return 1; }
+    { ERRORLOG("required \"AL_EXT_float32\" OpenAL extension doesn't supported by loopback device context on this platform"); goto errorquit_makectx; }
 
     // ===============================
 
     inited = true;
     return 0;
+
+    errorquit_makectx:
+        alcMakeContextCurrent(NULL);
+    errorquit_ctx:
+        alcDestroyContext(alctx);
+    errorquit_dev:
+        alcCloseDevice(aldev);
+    return 1;
 }
 
 char alutil_render(DSPLoaderAPILogFunctionPrototype log, float interleaved[], unsigned long duration, unsigned long rate)
 {
     if (!(inited && duration)) return 1;
-    
+
     if (currrate != rate)
     {
         const ALint attrs[] =
@@ -93,7 +101,7 @@ char alutil_render(DSPLoaderAPILogFunctionPrototype log, float interleaved[], un
         if (!alcResetDeviceSOFT(aldev, attrs)) { ERRORLOG("failed to change sample rate of loopback device"); return 1; }
         currrate = rate;
     }
-    
+
     alcRenderSamplesSOFT(aldev, interleaved, duration);
     if (alcGetError(aldev) != ALC_NO_ERROR) { ERRORLOG("failed rendering sampels into buffer"); return 1; }
 
@@ -142,7 +150,7 @@ char alutil_loadEFX(DSPLoaderAPILogFunctionPrototype log)
     if (!(alGetEffectiv = alGetProcAddress("alGetEffectiv"))) { ERRORLOG("failed loading alGetEffectiv OpenAL function"); return 1; }
     if (!(alGetEffectf = alGetProcAddress("alGetEffectf"))) { ERRORLOG("failed loading alGetEffectf OpenAL function"); return 1; }
     if (!(alGetEffectfv = alGetProcAddress("alGetEffectfv"))) { ERRORLOG("failed loading alGetEffectfv OpenAL function"); return 1; }
-    
+
     if (!(alGenFilters = alGetProcAddress("alGenFilters"))) { ERRORLOG("failed loading alGenFilters OpenAL function"); return 1; }
     if (!(alDeleteFilters = alGetProcAddress("alDeleteFilters"))) { ERRORLOG("failed loading alDeleteFilters OpenAL function"); return 1; }
     if (!(alIsFilter = alGetProcAddress("alIsFilter"))) { ERRORLOG("failed loading alIsFilter OpenAL function"); return 1; }
