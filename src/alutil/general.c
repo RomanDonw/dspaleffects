@@ -67,6 +67,9 @@ char alutil_init(DSPLoaderAPILogFunctionPrototype log, unsigned long initrate, b
     }
     if (!alcMakeContextCurrent(alctx)) { ERRORLOG("unable to set new OpenAL context as current"); return 1; }
 
+    if (!alIsExtensionPresent("AL_EXT_float32"))
+    { ERRORLOG("required \"AL_EXT_float32\" OpenAL extension doesn't supported by loopback device context on this platform"); return 1; }
+
     // ===============================
 
     inited = true;
