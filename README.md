@@ -10,6 +10,7 @@ PipeWire real-time DSP-filters for [my own DSP-modules loader (loaddsp)](https:/
 - - loopback device (`ALC_SOFT_loopback`).
 - - output limiter (`ALC_SOFT_output_limiter`).
 - - HRTF (`ALC_SOFT_HRTF`).
+- - 32-bit float samples type (`AL_EXT_float32`).
 - json-c.
 
 ## Usage
