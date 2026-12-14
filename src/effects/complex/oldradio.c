@@ -20,7 +20,7 @@
 #include "alutil/general.h"
 #include "alutil/EFX.h"
 
-const unsigned short dspmodule_requiredAPIversion = 4;
+const unsigned short dspmodule_requiredAPIversion = 5;
 
 static float origgain = 1, effectgain = 1, inampmod = 0, involmod = 1, outampmod = 0, outvolmod = 1, noisevolume = 0.01;
 static void *inleftport, *inrightport, *outport;
