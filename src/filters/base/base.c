@@ -10,7 +10,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-const unsigned short dspmodule_requiredAPIversion = 4;
+const unsigned short dspmodule_requiredAPIversion = 5;
 
 static float origgain = 1, filtergain = 1, inampmod = 0, involmod = 1, outampmod = 0, outvolmod = 1;
 static void *inleftport, *inrightport, *outleftport, *outrightport;
