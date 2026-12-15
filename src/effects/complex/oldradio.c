@@ -77,7 +77,7 @@ DSPModuleReturnCode dspmodule_startup(const DSPLoaderAPI * restrict lapi, DSPMod
         }
     }
 
-    if (alutil_init(lapi->log, 48000, false, ALC_MONO_SOFT)) return DSPModuleReturnCode_Stop;
+    if (alutil_init(lapi->log, 48000, false, ALC_MONO_SOFT, opts->loglevel <= DSPLogLevel_Debug)) return DSPModuleReturnCode_Stop;
     if (!alIsExtensionPresent("AL_SOFT_effect_target"))
     { lapi->log(DSPLogLevel_Fatal, "required \"AL_SOFT_effect_target\" OpenAL extension doesn't supported on this platform"); return DSPModuleReturnCode_Stop; }
     if (alutil_loadEFX(lapi->log)) return DSPModuleReturnCode_Stop;
