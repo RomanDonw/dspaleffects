@@ -69,7 +69,7 @@ DSPModuleReturnCode dspmodule_startup(const DSPLoaderAPI * restrict lapi, DSPMod
         }
     }
     
-    if (alutil_init(lapi->log, 48000, limitoutput)) return DSPModuleReturnCode_Stop;
+    if (alutil_init(lapi->log, 48000, limitoutput, opts->loglevel <= DSPLogLevel_Debug)) return DSPModuleReturnCode_Stop;
     if (alutil_loadEFX(lapi->log)) return DSPModuleReturnCode_Stop;
     
     // ===============================

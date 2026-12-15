@@ -12,6 +12,7 @@
 #include <stdio.h>
 #include <stdbool.h>
 
+#include <al.h>
 #include <alc.h>
 #include <alext.h>
 
@@ -27,11 +28,13 @@ static bool inited = false, limitoutput;
 static unsigned long currrate;
 
 #define ERRORLOG(str) { if (log) log(DSPLogLevel_Error, (str)); }
+static void onOALdebug(ALenum source, ALenum type, ALuint id, ALenum severity, ALsizei length, const ALchar *message, void *userdata);
 
-char alutil_init(DSPLoaderAPILogFunctionPrototype log, unsigned long initrate, bool _limitoutput)
+char alutil_init(DSPLoaderAPILogFunctionPrototype log, unsigned long initrate, bool _limitoutput, bool OALdebug)
 {
     if (inited) return 1;
     limitoutput = _limitoutput;
+    const bool debugoal = OALdebug && log;
 
     // ===============================
 
@@ -47,6 +50,8 @@ char alutil_init(DSPLoaderAPILogFunctionPrototype log, unsigned long initrate, b
     { ERRORLOG("required \"ALC_SOFT_output_limiter\" OpenAL extension doesn't supported by loopback device on this platform"); goto errorquit_dev; }
     if (!alcIsExtensionPresent(aldev, "ALC_SOFT_HRTF"))
     { ERRORLOG("required \"ALC_SOFT_HRTF\" OpenAL extension doesn't supported by loopback device on this platform"); goto errorquit_dev; }
+    if (debugoal && !alcIsExtensionPresent(aldev, "ALC_EXT_debug"))
+    { ERRORLOG("required \"ALC_EXT_debug\" OpenAL extension doesn't supported by loopback device on this platform"); goto errorquit_dev; }
 
     if (!(alcRenderSamplesSOFT = alcGetProcAddress(aldev, "alcRenderSamplesSOFT")))
     { ERRORLOG("failed loading alcRenderSamplesSOFT OpenAL function"); goto errorquit_dev; }
@@ -60,6 +65,7 @@ char alutil_init(DSPLoaderAPILogFunctionPrototype log, unsigned long initrate, b
             ALC_FORMAT_TYPE_SOFT, ALC_FLOAT_SOFT,
             ALC_FREQUENCY, initrate,
             ALC_OUTPUT_LIMITER_SOFT, limitoutput ? AL_TRUE : AL_FALSE,
+            debugoal ? ALC_CONTEXT_FLAGS_EXT : 0, ALC_CONTEXT_DEBUG_BIT_EXT,
             0
         };
         if (!(alctx = alcCreateContext(aldev, attrs))) { ERRORLOG("error creating OpenAL context for loopback device"); goto errorquit_dev; }
@@ -69,6 +75,16 @@ char alutil_init(DSPLoaderAPILogFunctionPrototype log, unsigned long initrate, b
 
     if (!alIsExtensionPresent("AL_EXT_float32"))
     { ERRORLOG("required \"AL_EXT_float32\" OpenAL extension doesn't supported by loopback device context on this platform"); goto errorquit_makectx; }
+
+    if (debugoal)
+    {
+        LPALDEBUGMESSAGECALLBACKEXT alDebugMessageCallbackEXT = alGetProcAddress("alDebugMessageCallbackEXT");
+        if (!alDebugMessageCallbackEXT)
+        { ERRORLOG("failed loading alDebugMessageCallbackEXT OpenAL function"); goto errorquit_makectx; }
+
+        alDebugMessageCallbackEXT(onOALdebug, log);
+        alEnable(AL_DEBUG_OUTPUT_EXT);
+    }
 
     // ===============================
 
@@ -164,4 +180,103 @@ char alutil_loadEFX(DSPLoaderAPILogFunctionPrototype log)
     if (!(alGetFilterfv = alGetProcAddress("alGetFilterfv"))) { ERRORLOG("failed loading alGetFilterfv OpenAL function"); return 1; }
 
     return 0;
+}
+
+static void onOALdebug(ALenum source, ALenum type, ALuint id, ALenum severity, ALsizei length, const ALchar *message, void *userdata)
+{
+    const char *sourcestr;
+    switch (source)
+    {
+        case AL_DEBUG_SOURCE_API_EXT:
+            sourcestr = "API";
+            break;
+
+        case AL_DEBUG_SOURCE_APPLICATION_EXT:
+            sourcestr = "Application";
+            break;
+
+        case AL_DEBUG_SOURCE_AUDIO_SYSTEM_EXT:
+            sourcestr = "Audio system";
+            break;
+
+        case AL_DEBUG_SOURCE_OTHER_EXT:
+            sourcestr = "Other";
+            break;
+
+        case AL_DEBUG_SOURCE_THIRD_PARTY_EXT:
+            sourcestr = "Third party";
+            break;
+
+        default:
+            sourcestr = "(unknown)";
+    }
+
+    const char *typestr;
+    switch (type)
+    {
+        case AL_DEBUG_TYPE_DEPRECATED_BEHAVIOR_EXT:
+            typestr = "deprecated behaviour";
+            break;
+
+        case AL_DEBUG_TYPE_ERROR_EXT:
+            typestr = "error";
+            break;
+
+        case AL_DEBUG_TYPE_MARKER_EXT:
+            typestr = "marker";
+            break;
+
+        case AL_DEBUG_TYPE_OTHER_EXT:
+            typestr = "other";
+            break;
+
+        case AL_DEBUG_TYPE_PERFORMANCE_EXT:
+            typestr = "performance";
+            break;
+
+        case AL_DEBUG_TYPE_POP_GROUP_EXT:
+            typestr = "pop group";
+            break;
+
+        case AL_DEBUG_TYPE_PORTABILITY_EXT:
+            typestr = "portability";
+            break;
+
+        case AL_DEBUG_TYPE_PUSH_GROUP_EXT:
+            typestr = "push group";
+            break;
+
+        case AL_DEBUG_TYPE_UNDEFINED_BEHAVIOR_EXT:
+            typestr = "undefined behaviour";
+            break;
+
+        default:
+            typestr = "(unknown)";
+    }
+
+    const char *severitystr;
+    switch (severity)
+    {
+        case AL_DEBUG_SEVERITY_HIGH_EXT:
+            severitystr = "HIGH";
+            break;
+
+        case AL_DEBUG_SEVERITY_MEDIUM_EXT:
+            severitystr = "MEDIUM";
+            break;
+
+        case AL_DEBUG_SEVERITY_LOW_EXT:
+            severitystr = "LOW";
+            break;
+
+        case AL_DEBUG_SEVERITY_NOTIFICATION_EXT:
+            severitystr = "NOTIFICATION";
+            break;
+
+        default:
+            severitystr = "(unknown)";
+    }
+
+    ((DSPLoaderAPILogFunctionPrototype *)userdata)(DSPLogLevel_Debug,
+        "OpenAL: [%s (%s) %s]: %s", sourcestr, severitystr, typestr, message);
 }
