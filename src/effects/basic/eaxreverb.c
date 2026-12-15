@@ -33,9 +33,9 @@ const struct option effect_longopts[] =
     { .name = "HFReference", .has_arg = required_argument, .val = 273, .flag = NULL },
     { .name = "LFReference", .has_arg = required_argument, .val = 274, .flag = NULL },
     { .name = "roomRolloffFactor", .has_arg = required_argument, .val = 275, .flag = NULL },
-    
+
     { .name = "decayHFLimit", .has_arg = required_argument, .val = 276, .flag = NULL },
-    
+
     { .name = "reflectionsPan", .has_arg = required_argument, .val = 277, .flag = NULL },
     { .name = "lateReverbPan", .has_arg = required_argument, .val = 278, .flag = NULL },
     {0}
@@ -73,7 +73,7 @@ DSPModuleReturnCode effect_optcallback(DSPLoaderAPILogFunctionPrototype log, int
         PARSELONGFLOATOPT(275, 19, "roomRolloffFactor")
 
         PARSELONGBOOLOPT(276, 0, "decayHFLimit")
-        
+
         PARSELONGVEC3OPT(277, 0, "reflectionsPan")
         PARSELONGVEC3OPT(278, 1, "lateReverbPan")
     }
@@ -114,7 +114,7 @@ DSPModuleReturnCode effect_poststartup(DSPLoaderAPILogFunctionPrototype log, con
         GETFLTCONFOPTHELPER(19, "roomRolloffFactor", AL_EAXREVERB_ROOM_ROLLOFF_FACTOR);
         GETBOOLCONFOPTHELPER(0, "decayHFLimit", AL_EAXREVERB_DECAY_HFLIMIT);
     }
-    
+
     SETEFFFLOATPROPFROMOPT(0, AL_EAXREVERB_DENSITY);
     SETEFFFLOATPROPFROMOPT(1, AL_EAXREVERB_DIFFUSION);
     SETEFFFLOATPROPFROMOPT(2, AL_EAXREVERB_GAIN);

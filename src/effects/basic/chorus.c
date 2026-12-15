@@ -56,14 +56,14 @@ DSPModuleReturnCode effect_optcallback(DSPLoaderAPILogFunctionPrototype log, int
 }
 
 DSPModuleReturnCode effect_poststartup(DSPLoaderAPILogFunctionPrototype log, const struct json_object *configroot, bool strongconfoptcheck, ALuint effect, const char **sysname, const char **dispname)
-{   
+{
     alEffecti(effect, AL_EFFECT_TYPE, AL_EFFECT_CHORUS);
 
     if (configroot)
     {
         struct json_object *jobj;
         float f;
-        
+
         GETFLTCONFOPTHELPER(0, "delay", AL_CHORUS_DELAY);
         GETFLTCONFOPTHELPER(1, "depth", AL_CHORUS_DEPTH);
         GETFLTCONFOPTHELPER(2, "feedback", AL_CHORUS_FEEDBACK);
@@ -79,7 +79,7 @@ DSPModuleReturnCode effect_poststartup(DSPLoaderAPILogFunctionPrototype log, con
             }
             else if (strongconfoptcheck) { log(DSPLogLevel_Fatal, "key \"phase\" doesnt found in config file"); return DSPModuleReturnCode_Stop; }
         }
-        
+
         if (!intopts[1].has)
         {
             if (json_object_object_get_ex(configroot, "waveform", &jobj))
@@ -104,7 +104,7 @@ DSPModuleReturnCode effect_poststartup(DSPLoaderAPILogFunctionPrototype log, con
     SETEFFFLOATPROPFROMOPT(1, AL_CHORUS_DEPTH);
     SETEFFFLOATPROPFROMOPT(2, AL_CHORUS_FEEDBACK);
     SETEFFFLOATPROPFROMOPT(3, AL_CHORUS_RATE);
-    
+
     SETEFFINTPROPFROMOPT(0, AL_CHORUS_PHASE);
     SETEFFINTPROPFROMOPT(1, AL_CHORUS_WAVEFORM);
 

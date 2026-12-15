@@ -68,10 +68,10 @@ DSPModuleReturnCode dspmodule_startup(const DSPLoaderAPI * restrict lapi, DSPMod
             }
         }
     }
-    
+
     if (alutil_init(lapi->log, 48000, limitoutput, opts->loglevel <= DSPLogLevel_Debug)) return DSPModuleReturnCode_Stop;
     if (alutil_loadEFX(lapi->log)) return DSPModuleReturnCode_Stop;
-    
+
     // ===============================
 
     ALuint filter;
@@ -84,7 +84,7 @@ DSPModuleReturnCode dspmodule_startup(const DSPLoaderAPI * restrict lapi, DSPMod
     { lapi->log(DSPLogLevel_Fatal, "error adding port for input left channel"); return DSPModuleReturnCode_Stop; }
     if (!(inrightport = lapi->addport("input_right", NULL, DSPPortDirection_Input, 0)))
     { lapi->log(DSPLogLevel_Fatal, "error adding port for input right channel"); return DSPModuleReturnCode_Stop; }
-    
+
     if (!(outleftport = lapi->addport("output_left", NULL, DSPPortDirection_Output, 0)))
     { lapi->log(DSPLogLevel_Fatal, "error adding port for output left channel"); return DSPModuleReturnCode_Stop; }
     if (!(outrightport = lapi->addport("output_right", NULL, DSPPortDirection_Output, 0)))
@@ -96,7 +96,7 @@ DSPModuleReturnCode dspmodule_startup(const DSPLoaderAPI * restrict lapi, DSPMod
     alSourcei(source, AL_SOURCE_RELATIVE, AL_TRUE);
     alSourcef(source, AL_ROLLOFF_FACTOR, 0);
     alSourcei(source, AL_DIRECT_FILTER, filter);
-    
+
     // ===============================
 
     alGenBuffers(1, &buffer);
@@ -117,12 +117,12 @@ DSPModuleReturnCode dspmodule_process(const DSPLoaderAPI * restrict lapi, DSPMod
     float *outleft = lapi->getportbuffer(outleftport, opts->duration);
     float *outright = lapi->getportbuffer(outrightport, opts->duration);
     if (!(allowidlerenders || outleft || outright)) return DSPModuleReturnCode_Continue;
-    
+
     const float *inleft = lapi->getportbuffer(inleftport, opts->duration);
     const float *inright = lapi->getportbuffer(inrightport, opts->duration);
 
     // ===============================
-    
+
     alSourceRewind(source);
     alSourcei(source, AL_BUFFER, 0);
 
