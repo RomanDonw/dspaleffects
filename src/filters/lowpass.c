@@ -30,7 +30,7 @@ DSPModuleReturnCode filter_poststartup(DSPLoaderAPILogFunctionPrototype log, ALu
 {
     alFilteri(filter, AL_FILTER_TYPE, AL_FILTER_LOWPASS);
     alFilterf(filter, AL_LOWPASS_GAIN, filtergain);
-    
+
     SETFILTERFLOATPROPFROMOPT(0, AL_LOWPASS_GAINHF)
 
     *sysname = "OALlowpassFilter";

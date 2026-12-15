@@ -63,7 +63,7 @@ DSPModuleReturnCode effect_poststartup(DSPLoaderAPILogFunctionPrototype log, con
     {
         struct json_object *jobj;
         float f;
-        
+
         GETFLTCONFOPTHELPER(0, "delay", AL_FLANGER_DELAY);
         GETFLTCONFOPTHELPER(1, "depth", AL_FLANGER_DEPTH);
         GETFLTCONFOPTHELPER(2, "feedback", AL_FLANGER_FEEDBACK);
@@ -106,7 +106,7 @@ DSPModuleReturnCode effect_poststartup(DSPLoaderAPILogFunctionPrototype log, con
     SETEFFFLOATPROPFROMOPT(1, AL_FLANGER_DEPTH);
     SETEFFFLOATPROPFROMOPT(2, AL_FLANGER_FEEDBACK);
     SETEFFFLOATPROPFROMOPT(3, AL_FLANGER_RATE);
-    
+
     SETEFFINTPROPFROMOPT(0, AL_FLANGER_PHASE);
     SETEFFINTPROPFROMOPT(1, AL_FLANGER_WAVEFORM);
 

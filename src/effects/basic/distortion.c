@@ -45,7 +45,7 @@ DSPModuleReturnCode effect_poststartup(DSPLoaderAPILogFunctionPrototype log, con
     {
         struct json_object *jobj;
         float f;
-        
+
         GETFLTCONFOPTHELPER(0, "edge", AL_DISTORTION_EDGE);
         GETFLTCONFOPTHELPER(1, "gain", AL_DISTORTION_GAIN);
         GETFLTCONFOPTHELPER(2, "lowpassCutoff", AL_DISTORTION_LOWPASS_CUTOFF);

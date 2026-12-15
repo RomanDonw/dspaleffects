@@ -9,14 +9,13 @@
 
 #include <dspmodule.h>
 #include <stdbool.h>
-#include <al.h>
 #include <alc.h>
 #include <alext.h>
 
 // all these functions returns 0 on success.
 
 // [alutil_init & alutil_render]: log can be NULL.
-char alutil_init(DSPLoaderAPILogFunctionPrototype log, unsigned long firstrate, bool limitoutput, ALCint channelconfig);
+char alutil_init(DSPLoaderAPILogFunctionPrototype log, unsigned long firstrate, bool limitoutput, ALCint channelconfig, bool OALdebug);
 char alutil_render(DSPLoaderAPILogFunctionPrototype log, float interleaved[], unsigned long duration, unsigned long rate);
 char alutil_quit(void);
 

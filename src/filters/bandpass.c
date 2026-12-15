@@ -32,7 +32,7 @@ DSPModuleReturnCode filter_poststartup(DSPLoaderAPILogFunctionPrototype log, ALu
 {
     alFilteri(filter, AL_FILTER_TYPE, AL_FILTER_BANDPASS);
     alFilterf(filter, AL_BANDPASS_GAIN, filtergain);
-    
+
     SETFILTERFLOATPROPFROMOPT(0, AL_BANDPASS_GAINLF)
     SETFILTERFLOATPROPFROMOPT(1, AL_BANDPASS_GAINHF)
 
